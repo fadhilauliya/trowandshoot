@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+export default function ThrowShootGame() {
+  const [log, setLog] = useState([]);
+  const [hp, setHp] = useState(10);
+  const [pos, setPos] = useState(0);
+  const [cooldown, setCooldown] = useState(false);
+
+  const addLog = (text) => setLog((prev) => [...prev, text]);
+
+  const startCooldown = () => {
+    setCooldown(true);
+    setTimeout(() => setCooldown(false), 1000);
+  };
+
+  const moveMonster = () => {
+    setPos((p) => (p === 0 ? 120 : 0));
+  };
+
+  const throwObject = () => {
+    if (cooldown) return;
+    setHp((h) => Math.max(0, h - 1));
+    addLog("🔥 Kamu melempar monster!");
+    moveMonster();
+    startCooldown();
+  };
+
+  const shootObject = () => {
+    if (cooldown) return;
+    setHp((h) => Math.max(0, h - 2));
+    addLog("💥 Kamu menembak monster!");
+    moveMonster();
+    startCooldown();
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-gray-900 to-black text-white p-6 select-none">
+      <h1 className="text-4xl font-extrabold mb-8 tracking-wide drop-shadow-lg">
+        ⚔️ Throw & Shoot Monster
+      </h1>
+
+      <motion.div
+        animate={{ x: pos }}
+        transition={{ duration: 0.4 }}
+        className="w-40 h-40 bg-gradient-to-br from-green-400 to-green-700 border-4 border-green-300 rounded-3xl shadow-[0_0_30px_#22c55e] mb-6 flex flex-col items-center justify-center text-5xl"
+      >
+        👾
+        <p className="text-lg mt-2 font-semibold">HP: {hp}</p>
+      </motion.div>
+
+      <div className="flex gap-6 mb-8">
+        <motion.button
+          whileTap={{ scale: cooldown ? 1 : 0.9 }}
+          disabled={cooldown}
+          onClick={throwObject}
+          className={`px-6 py-3 rounded-2xl shadow-xl text-lg font-semibold transition-all ${cooldown ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-500'}`}
+        >
+          {cooldown ? 'Cooldown...' : 'Throw'}
+        </motion.button>
+
+        <motion.button
+          whileTap={{ scale: cooldown ? 1 : 0.9 }}
+          disabled={cooldown}
+          onClick={shootObject}
+          className={`px-6 py-3 rounded-2xl shadow-xl text-lg font-semibold transition-all ${cooldown ? 'bg-red-400' : 'bg-red-600 hover:bg-red-500'}`}
+        >
+          {cooldown ? 'Cooldown...' : 'Shoot'}
+        </motion.button>
+      </div>
+
+      <div className="w-full max-w-md bg-gray-800/70 backdrop-blur-md p-4 rounded-2xl shadow-xl h-64 overflow-y-auto border border-gray-700">
+        {log.map((l, i) => (
+          <p key={i} className="text-sm mb-1 opacity-90">{l}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
